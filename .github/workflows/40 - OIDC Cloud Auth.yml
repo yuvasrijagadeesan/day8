@@ -32,7 +32,7 @@ jobs:
           echo "These credentials are temporary and expire within the hour:"
           aws sts get-caller-identity
           aws s3 ls
-          aws describe instances
+          aws ec2 describe-instances
 
       - name: Deploy
         run: echo "Deploying with short-lived, scoped credentials. Nothing to leak."
