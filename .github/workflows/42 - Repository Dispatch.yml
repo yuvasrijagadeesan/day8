@@ -1,0 +1,27 @@
+name: 42 - Repository Dispatch
+
+on:
+  repository_dispatch:
+    types: [deploy-request, run-tests]    # the external event_type labels we accept
+
+permissions:
+  contents: read
+
+jobs:
+  handle-external-event:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what the external caller sent
+        env:
+          # client_payload is untrusted — read it through env, not inline.
+          EVENT_TYPE: ${{ github.event.action }}
+          ENVIRONMENT: ${{ github.event.client_payload.environment }}
+          VERSION: ${{ github.event.client_payload.version }}
+        run: |
+          echo "Triggered externally by event_type: $EVENT_TYPE"
+          echo "Requested environment : $ENVIRONMENT"
+          echo "Requested version     : $VERSION"
+
+      - name: Act on it
+        if: github.event.action == 'deploy-request'
+        run: echo "An external system asked us to deploy — proceeding."
