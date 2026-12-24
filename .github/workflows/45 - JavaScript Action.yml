@@ -21,6 +21,7 @@ jobs:
         run: |
           echo "greeting output = ${{ steps.greet.outputs.greeting }}"
           echo "time output     = ${{ steps.greet.outputs.time }}"
+          exit 1
 
       - name: Default input works too
         uses: ./.github/actions/greet-js   # no `with:` -> greets 'world'
