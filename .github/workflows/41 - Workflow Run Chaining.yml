@@ -1,0 +1,42 @@
+name: 41 - Workflow Run Chaining
+
+on:
+  workflow_run:
+    workflows: ["36 - SHA Pinning"]    # the upstream workflow's `name:`
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read                        # to read the upstream run / its artifacts
+
+jobs:
+  after-upstream:
+    runs-on: ubuntu-latest
+
+    # Gate on success — the trigger fires even when the upstream FAILED.
+    if: github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Report what triggered us
+        run: |
+          echo "Upstream workflow : ${{ github.event.workflow_run.name }}"
+          echo "Upstream run #     : ${{ github.event.workflow_run.run_number }}"
+          echo "Conclusion         : ${{ github.event.workflow_run.conclusion }}"
+          echo "Head branch        : ${{ github.event.workflow_run.head_branch }}"
+
+      # To pull artifacts the upstream run produced:
+      # - uses: actions/download-artifact@v8
+      #   with:
+      #     run-id: ${{ github.event.workflow_run.id }}
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     pattern: '*'
+
+      - name: Do the follow-up work
+        run: echo "CI passed on main — this is where a deploy would kick off."
+
+  note-failure:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'failure'
+    steps:
+      - run: echo "Upstream failed — skipping the follow-up, could alert here."
