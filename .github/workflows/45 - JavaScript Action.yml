@@ -1,0 +1,26 @@
+name: 45 - JavaScript Action
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  use-the-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5          # MANDATORY before a local action
+
+      - name: Run the JS action
+        id: greet
+        uses: ./.github/actions/greet-js   # a PATH, no @version (current commit)
+        with:
+          who: 'LearnWithMithran'
+
+      - name: Read the action's outputs
+        run: |
+          echo "greeting output = ${{ steps.greet.outputs.greeting }}"
+          echo "time output     = ${{ steps.greet.outputs.time }}"
+
+      - name: Default input works too
+        uses: ./.github/actions/greet-js   # no `with:` -> greets 'world'
